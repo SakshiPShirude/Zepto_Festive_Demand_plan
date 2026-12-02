@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="UTF-8"?><sqlb_project><db path="zepto_festive.db" readonly="0" foreign_keys="1" case_sensitive_like="0" temp_store="0" wal_autocheckpoint="1000" synchronous="2"/><attached/><window><main_tabs open="structure browser pragmas query" current="3"/></window><tab_structure><column_width id="0" width="300"/><column_width id="1" width="0"/><column_width id="2" width="100"/><column_width id="3" width="1807"/><column_width id="4" width="0"/><expanded_item id="0" parent="1"/><expanded_item id="1" parent="1"/><expanded_item id="2" parent="1"/><expanded_item id="3" parent="1"/></tab_structure><tab_browse><table title="calendar_weeks" custom_title="0" dock_id="1" table="4,14:maincalendar_weeks"/><dock_state state="000000ff00000000fd00000001000000020000000000000000fc0100000001fb000000160064006f0063006b00420072006f00770073006500310100000000ffffffff0000011300ffffff000000000000000000000004000000040000000800000008fc00000000"/><default_encoding codec=""/><browse_table_settings/></tab_browse><tab_sql><sql name="SQL 1*">--Zepto Festive Stocking Plan
+
+WITH sku_season_sales AS (
+    SELECT
+        s.sku_id,
+        s.category,
+        AVG(CASE
+            WHEN ws.week_no BETWEEN 25 AND 36
+            THEN ws.units_sold
+        END) AS pre_festive_avg,
+        AVG(CASE
+            WHEN ws.week_no BETWEEN 37 AND 40
+            THEN ws.units_sold
+        END) AS festive_avg
+    FROM skus s
+    JOIN weekly_sales ws
+        ON s.sku_id = ws.sku_id
+    GROUP BY s.sku_id, s.category
+),
+
+sku_uplifts AS (
+    SELECT
+        sku_id,
+        category,
+        festive_avg / NULLIF(pre_festive_avg, 0) AS sku_uplift
+    FROM sku_season_sales
+),
+
+category_uplifts AS (
+    SELECT
+        category,
+        AVG(sku_uplift) AS category_uplift
+    FROM sku_uplifts
+    GROUP BY category
+),
+
+baseline AS (
+    SELECT
+        sku_id,
+        COUNT(*) AS clean_weeks,
+        AVG(units_sold) AS baseline_units
+    FROM weekly_sales
+    WHERE week_no BETWEEN 77 AND 88
+    GROUP BY sku_id
+)
+
+SELECT
+    s.sku_id,
+    s.sku_name,
+    s.category,
+    COALESCE(b.clean_weeks, 0) AS clean_weeks,
+    ROUND(COALESCE(b.baseline_units, 0), 2) AS baseline_units,
+    ROUND(cu.category_uplift, 4) AS category_uplift,
+    ROUND(
+        COALESCE(b.baseline_units, 0) * cu.category_uplift,
+        0
+    ) AS planned_weekly_units,
+    COALESCE(co.committed_weekly_units, 0)
+        AS committed_weekly_units
+FROM skus s
+LEFT JOIN baseline b
+    ON s.sku_id = b.sku_id
+LEFT JOIN category_uplifts cu
+    ON s.category = cu.category
+LEFT JOIN committed_orders co
+    ON s.sku_id = co.sku_id
+ORDER BY s.sku_id;
+-- 33. Identify SKUs where committed units exceed planned units
+WITH plan AS (
+    SELECT
+        s.sku_id,
+        s.sku_name,
+        ROUND(
+            AVG(CASE
+                WHEN ws.week_no BETWEEN 77 AND 88
+                THEN ws.units_sold
+            END) * cu.category_uplift,
+            0
+        ) AS planned_weekly_units
+    FROM skus s
+    JOIN weekly_sales ws
+        ON s.sku_id = ws.sku_id
+    JOIN (
+        SELECT
+            category,
+            AVG(sku_uplift) AS category_uplift
+        FROM (
+            SELECT
+                s.category,
+                AVG(CASE
+                    WHEN cw.season = 'Festive'
+                    THEN ws.units_sold
+                END) /
+                NULLIF(AVG(CASE
+                    WHEN cw.season = 'Regular'
+                    THEN ws.units_sold
+                END), 0) AS sku_uplift
+            FROM skus s
+            JOIN weekly_sales ws ON s.sku_id = ws.sku_id
+            JOIN calendar_weeks cw ON ws.week_id = cw.week_id
+            GROUP BY s.sku_id, s.category
+        )
+        GROUP BY category
+    ) cu ON s.category = cu.category
+    GROUP BY s.sku_id, s.sku_name, cu.category_uplift
+)
+SELECT
+    p.sku_id,
+    p.sku_name,
+    p.planned_weekly_units,
+    co.committed_weekly_units,
+    co.committed_weekly_units - p.planned_weekly_units AS difference
+FROM plan p
+JOIN committed_orders co ON p.sku_id = co.sku_id
+WHERE co.committed_weekly_units &gt; p.planned_weekly_units
+ORDER BY difference DESC;</sql><current_tab id="0"/></tab_sql></sqlb_project>

@@ -1,0 +1,22 @@
+Analysis Summary
+
+Key Findings
+
+- The dataset contains 21 SKUs and 92 calendar weeks.
+- Historical sales data contains 1,760 SKU-week records.
+- Festive demand shows higher zero-sales incidence than regular demand.
+- Category-level festive uplift varies across the four product categories.
+- A SKU-level stocking plan was created using historical sales and festive demand patterns.
+- Planned quantities were compared with committed orders to identify possible inventory gaps.
+
+Business Recommendations
+
+1. Monitor high-demand SKUs closely during festive weeks.
+2. Review inventory gaps before finalizing purchase quantities.
+3. Give additional attention to categories with higher festive demand uplift.
+4. Review new-launch products separately because they have no historical sales.
+5. Reassess the stocking plan using actual sales as the festive period progresses.
+
+Conclusion
+
+This project demonstrates how SQL, Python, and Excel can support data-driven festive demand planning and inventory decisions.

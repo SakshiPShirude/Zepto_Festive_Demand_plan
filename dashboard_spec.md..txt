@@ -1,0 +1,34 @@
+Dashboard Specification
+
+Dashboard Name
+
+Zepto Festive Demand Planning Dashboard
+
+Purpose
+
+To help business teams understand festive demand patterns and make better inventory decisions.
+
+Key Metrics
+
+- Total number of SKUs
+- Total historical sales units
+- Festive demand uplift by category
+- Planned weekly stocking quantity
+- Committed order quantity
+- Inventory gap between planned and committed quantities
+
+Recommended Visualizations
+
+1. Bar chart – Festive demand uplift by category.
+2. Column chart – Planned vs committed quantities.
+3. Table – SKU-level stocking recommendations.
+4. KPI cards – Total SKUs and total planned units.
+5. Table – Holdback validation by category.
+
+Business Users
+
+Demand planners, inventory managers, and regional operations teams.
+
+Expected Outcome
+
+A clear view of demand patterns, stocking requirements, and potential inventory gaps.

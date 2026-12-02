@@ -1,0 +1,27 @@
+AI Workflow Log
+
+Purpose
+
+AI assistance was used as a learning and problem-solving support tool during this project.
+
+Areas Where AI Assistance Was Used
+
+- Understanding SQL queries and database concepts.
+- Learning how to analyze festive and regular-season sales.
+- Debugging SQL and Python errors.
+- Understanding demand planning and inventory calculations.
+- Planning the project documentation.
+- Getting guidance on Excel reporting and visualization.
+
+Human Verification
+
+- Database record counts were checked.
+- SQL outputs were reviewed.
+- Python validation was performed independently.
+- Project files and outputs were checked manually.
+
+Learning Outcome
+
+This project helped improve practical knowledge of SQL, Python, data validation, inventory analysis, and business reporting.
+
+AI assistance supported the learning process; project execution and verification were performed by the learner.
